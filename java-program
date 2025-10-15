@@ -1,0 +1,305 @@
+QUESTION:
+EventTicketingSystem–
+SpecificationDocumentProblemStatement Developaconsoleapptomanageevents, venues, seats, customers, bookings, and cancellations.
+Class Requirements
+1.	Event
+2.	Venue
+3.	Seat
+4.	Customer
+5.	Booking
+6.	BookingItem
+7.	CancellationBusiness
+Rules
+1.Seats can be booked only if available. 2. Seat availability updates on booking/cancellation. 3. Cancellations may include a fee based on policy and timing. 4. Eachbookingitemlinks directly toaseat andevent.5. Preventdouble- booking of the same seat. Console Interface Requirements
+2.	•AddEvent/AddVenue&Seats/BookSeats/Cancel Booking/Display Events & Availability / Exit Expected Output Behavior •
+3.	Bookingconfirmationwithseatmapsummary;cancellationreceipt;updated availability. Questions for Students:
+1.	DrawtheUMLClassDiagramforthesystem.
+2.	Implementtheclasseswiththenecessarydatamembersandmethodsfor system functionality and business rules.
+3.	Useencapsulation,inheritance,aggregation,andpolymorphismwherever required.
+4.	Implementthemainmethodforamenu-drivensystem.givemejavacode using different classes
+//code
+//EVENTCLASS
+package ass; importjava.util.*; import java.util.*;
+publicclassEvent{
+privatestaticintcounter =1;
+private int id; privateStringname; private Date date;
+privateVenuevenue;
+
+publicEvent(Stringname,Datedate,Venuevenue){
+this.id = counter++; this.name = name; this.date = date; this.venue=venue;
+}
+publicintgetId(){returnid;}
+public String getName() { return name; } public Date getDate() { return date; } publicVenuegetVenue(){returnvenue;}
+
+publicvoiddisplayAvailability(){ venue.displaySeatMap();
+}
+
+@Override
+publicStringtoString(){
+return"EventID:"+id+",Name:"+name + ",Date:"+date +",Venue:"+ venue.getName();
+}
+}
+//VENUECLASS
+import java.util.*;
+publicclassVenue{
+privatestatic int counter=1;
+privateintid;
+privateStringname;
+privateList<Seat>seats;
+ 
+publicVenue(Stringname){ this.id = counter++; this.name = name;
+this.seats=newArrayList<>();
+}
+publicvoidaddSeat(Seatseat){ seats.add(seat);
+}
+publicList<Seat>getSeats(){
+returnseats;
+}
+publicStringgetName(){
+returnname;
+}
+publicSeatgetSeatById(intseatId){
+for(Seatseat:seats){
+if(seat.getId()==seatId)returnseat;
+}
+returnnull;
+}
+publicvoiddisplaySeatMap(){
+for (Seat seat : seats) { System.out.println(seat);
+}
+}
+}
+//SEATCLASS
+packageass;
+
+publicclassSeat{
+privatestatic int counter=1;
+private int id; private int row; privateintnumber;
+privatebooleanbooked;
+
+publicSeat(introw,intnumber){
+this.id = counter++; this.row = row; this.number=number;
+ 
+this.booked=false;
+}
+publicintgetId(){returnid;}
+publicbooleanisBooked(){returnbooked;}
+publicvoid book(){booked=true;}
+publicvoid cancel(){booked=false;}
+
+@Override
+publicStringtoString(){
+return"SeatID:"+id+"[Row"+row+",Seat"+number +"]- "+(booked? "Booked": "Available");
+}
+}
+//CUSTOMER CLASS
+packageass;
+
+public class Customer {privatestaticintcounter=1; private int id;
+privateStringname;
+
+publicCustomer(Stringname){ this.id = counter++; this.name = name;
+}
+publicintgetId(){returnid;}
+publicStringgetName(){returnname;}
+
+@Override
+publicStringtoString(){
+return"CustomerID:"+id +",Name:"+name;
+}
+}
+//BOOKINGITEMCLASS
+packageass;
+
+publicclassBookingItem{ private Seat seat; private Event event;
+
+publicBookingItem(Seatseat,Eventevent){
+this.seat=seat;
+this.event=event;
+ 
+}
+publicSeatgetSeat(){returnseat;} @Override
+publicStringtoString(){
+return"Booked:"+seat +"for Event:"+event.getName();
+}
+}
+//MAINCLASS
+packageass;
+
+import java.util.*;
+
+publicclassMain{
+staticScannerscanner=newScanner(System.in); 
+static List<Event>events = new ArrayList<>(); static List<Venue>venues = new ArrayList<>();
+staticList<Customer>customers=newArrayList<>();
+staticList<Booking>bookings=newArrayList<>();
+
+publicstaticvoidmain(String[]args){
+intchoice;
+do{
+System.out.println("\n===EventTicketingSystem==="); 
+System.out.println("1. Add Venue & Seats"); System.out.println("2. Add Event"); 
+System.out.println("3. Book Seats"); System.out.println("4. Cancel Booking"); System.out.println("5. Display Events & Availability"); System.out.println("6. Exit");
+System.out.print("Enterchoice:");
+while (!scanner.hasNextInt()) { System.out.print("Pleaseenteravalidnumber:"); scanner.next();
+}
+choice = scanner.nextInt(); scanner.nextLine();//consumenewline
+switch(choice) {
+case 1 ->addVenue(); case 2 ->addEvent(); case 3 ->bookSeats(); case4->cancelBooking(); case 5 ->displayEvents();
+case6 ->System.out.println("Exiting...");
+ 
+default->System.out.println("Invalidchoice.");
+}
+}while(choice!= 6);
+}
+static void addVenue() { System.out.print("Entervenuename:"); String name = scanner.nextLine(); Venue venue = new Venue(name);
+
+System.out.print("Howmanyrowsofseats?"); int rows = scanner.nextInt(); 
+System.out.print("Howmanyseatsperrow?"); int seatsPerRow = scanner.nextInt(); 
+scanner.nextLine(); // consume newline
+for(intr =1;r <=rows; r++){
+for(ints=1;s<=seatsPerRow;s++){ venue.addSeat(new Seat(r, s));
+}
+}
+
+venues.add(venue);
+System.out.println("Venueaddedsuccessfully.");
+}
+staticvoidaddEvent(){
+if(venues.isEmpty()){
+System.out.println("Novenuesavailable.Addavenuefirst.");
+return;
+}
+
+System.out.print("Entereventname:"); String name = scanner.nextLine();
+
+System.out.println("AvailableVenues:");
+for (int i = 0; i <venues.size(); i++) { System.out.println(i+"."+venues.get(i).getName());
+}
+
+System.out.print("Selectvenueindex:"); int venueIndex = scanner.nextInt(); scanner.nextLine(); // consume newline
+if(venueIndex<0||venueIndex>=venues.size()){ System.out.println("Invalid venue selection.");
+ 
+return;
+}
+Eventevent=newEvent(name,newDate(),venues.get(venueIndex)); events.add(event);
+System.out.println("Eventaddedsuccessfully.");
+}
+staticvoidbookSeats(){
+if (events.isEmpty()) {System.out.println("Noeventsavailable."); return;
+}
+
+System.out.print("Enter customer name: "); StringcustomerName=scanner.nextLine();
+Customercustomer=newCustomer(customerName);
+customers.add(customer);
+
+System.out.println("AvailableEvents:");
+for (int i = 0; i <events.size(); i++) { System.out.println(i+"."+events.get(i));
+}
+
+System.out.print("Selecteventindex:"); int eventIndex = scanner.nextInt(); scanner.nextLine(); // consume newline
+if(eventIndex<0||eventIndex>=events.size()){ System.out.println("Invalid event selection."); return;
+}
+
+EventselectedEvent=events.get(eventIndex); selectedEvent.displayAvailability();
+System.out.print("Enternumberofseatstobook:"); int numSeats = scanner.nextInt(); scanner.nextLine();
+Bookingbooking=new Booking(customer);
+
+for (int i = 0; i <numSeats; i++) { System.out.print("EnterSeatIDtobook:");
+int seatId = scanner.nextInt(); scanner.nextLine();
+ 
+Seatseat =selectedEvent.getVenue().getSeatById(seatId);
+if (seat == null) { System.out.println("InvalidSeatID.");
+} else if (seat.isBooked()) { System.out.println("Seatalreadybooked.");
+}else{
+booking.addItem(newBookingItem(seat,selectedEvent)); System.out.println("Seat booked successfully.");
+}
+}
+
+bookings.add(booking);
+System.out.println("BookingSuccessful!Summary:"); booking.printBookingSummary();
+}
+staticvoidcancelBooking(){
+if (bookings.isEmpty()) { System.out.println("Nobookingsfound."); return;
+}
+
+System.out.print("EnterBookingIDtocancel:"); int bookingId = scanner.nextInt(); scanner.nextLine();
+BookingbookingToCancel=null; for (Booking b : bookings) {
+if(b.getId()==bookingId){ bookingToCancel = b; break;
+}
+}
+if (bookingToCancel == null) { System.out.println("Bookingnotfound."); return;
+}
+double fee = 10.0; // Flat cancellation fee for this example Cancellationcancellation=newCancellation(bookingToCancel,fee);
+bookings.remove(bookingToCancel);
+System.out.println("Cancellationsuccessful."); System.out.println(cancellation);
+ 
+}
+staticvoiddisplayEvents(){
+if (events.isEmpty()) { System.out.println("Noeventsfound."); return;
+}
+for (Event e : events) { System.out.println("\n"+e); e.displayAvailability();
+}
+}
+}
+//output
+Enter customer name: sangavi Available Events:
+0. Event ID:1, Name:music concert, Date: Sat Oct 0408:21:30 PDT 2025, Venue: frozen ma11
+Select event index:0
+Seat ID: 1 [Row 1, Seat 1] - Available Seat ID: 2 [Row 1, Seat 2] - Available Seat ID: 3 [Row 1, Seat 3] - Available Seat ID: 4 [Row 2, Seat 1] - Available Seat ID: 5 [Row 2, Seat 2] - Available Seat ID: 6「Row 2, Seat 31 - Available Enter number of seats to book:1
+Enter Seat ID to book:2Seat booked successfully.
+Booking Successful! Summary:
+Booking ID:1, Customer:sangavi, Date: Sat Oct 0408:22:13 PDT 2025Booked: Seat ID:2 [Row 1, Seat 2] - Booked for Event: music concert === Event Ticketing System ===
+1. Add Venue & Seats
+2, Add Event
+3,Book Seats
+4. Cancel Booking
+5. Display Events & Availability
+6. Exit
+Enter choice:5
+Event ID: 1, Name: music concert, Date: Sat Oct 0408:21:30 PDT 2025, Venue:frozen mall
+Seat ID:1 [Row 1, Seat 1] - Available
+Seat ID: 2 [Row 1, Seat 2] - Booked
+Seat ID:3 [Row 1, Seat 3] - Available Seat ID: 4 [Row 2, Seat 1]- Available Seat ID: 5 [Row 2, Seat 2] - Available Seat ID:6 [Row 2, Seat 3]1- Available
+=== Event Ticketing System ===
+1. Add Venue & Seats
+2,Add Event
+3. Book Seats
+0. Event ID:1, Name:music concert, Date: Sat Oct 0408:21:30 PDT 2025, Venue: frozen ma11
+Select event index:0
+Seat ID: 1 [Row 1, Seat 1] - Available Seat ID: 2 [Row 1, Seat 2] - Available Seat ID: 3 [Row 1, Seat 3] - Available Seat ID: 4 [Row 2, Seat 1] - Available Seat ID: 5 [Row 2, Seat 2] - Available Seat ID: 6「Row 2, Seat 31 - Available Enter number of seats to book:1
+Enter Seat ID to book:2Seat booked successfully.
+Booking Successful! Summary:
+Booking ID:1, Customer:sangavi, Date: Sat Oct 0408:22:13 PDT 2025Booked: Seat ID:2 [Row 1, Seat 2] - Booked for Event: music concert === Event Ticketing System ===
+1. Add Venue & Seats
+2, Add Event
+3,Book Seats
+4. Cancel Booking
+5. Display Events & Availability
+6. Exit
+Enter choice:5
+Event ID: 1, Name: music concert, Date: Sat Oct 0408:21:30 PDT 2025, Venue:frozen mall
+Seat ID:1 [Row 1, Seat 1] - Available
+Seat ID: 2 [Row 1, Seat 2] - Booked
+Seat ID:3 [Row 1, Seat 3] - Available Seat ID: 4 [Row 2, Seat 1]- Available Seat ID: 5 [Row 2, Seat 2] - Available Seat ID:6 [Row 2, Seat 3]1- Available
+3. boon seats
+4.Cancel Booking
+5.Display Events & Availability
+6. Exit
+Enter choice: 2
+Enter event name: music concert
+Available Venues:
+0. frozen mall
+Select venue index:
+Event added successfully.
+=== Event Ticketing System =mm
+1. Add Venue & Seats
+2. Add Event
+3.Book Seats
+4.Cancel Booking
+5.Display Events & Availability
+6.Exit
+Enter choice:6
+Exiting...
+
+
